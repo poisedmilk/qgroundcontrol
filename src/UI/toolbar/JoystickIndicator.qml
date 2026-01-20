@@ -22,8 +22,9 @@ Item {
     width:          joystickRow.width * 1.1
     anchors.top:    parent.top
     anchors.bottom: parent.bottom
-    visible:        globals.activeVehicle ? globals.activeVehicle.sub : false
+    visible:        showIndicator
 
+    property bool   showIndicator: globals.activeVehicle && (globals.activeVehicle.joystickEnabled || joystickManager.activeJoystick)
 
     Component {
         id: joystickInfoPage
