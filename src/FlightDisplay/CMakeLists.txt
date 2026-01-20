@@ -51,6 +51,7 @@ qt_add_qml_module(FlightDisplayModule
         PreFlightCheckList.qml
         PreFlightCheckListShowAction.qml
         PreFlightGPSCheck.qml
+        PreFlightJoystickCheck.qml
         PreFlightRCCheck.qml
         PreFlightSensorsHealthCheck.qml
         PreFlightSoundCheck.qml
