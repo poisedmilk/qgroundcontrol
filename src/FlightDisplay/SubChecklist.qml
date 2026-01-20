@@ -44,6 +44,9 @@ Item {
 
             PreFlightRCCheck {
             }
+
+            PreFlightJoystickCheck {
+            }
         }
 
         PreFlightCheckGroup {
