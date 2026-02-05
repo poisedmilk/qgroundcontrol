@@ -192,6 +192,7 @@ public:
     Q_PROPERTY(unsigned int         telemetryTXBuffer           READ telemetryTXBuffer                                              NOTIFY telemetryTXBufferChanged)
     Q_PROPERTY(int                  telemetryLNoise             READ telemetryLNoise                                                NOTIFY telemetryLNoiseChanged)
     Q_PROPERTY(int                  telemetryRNoise             READ telemetryRNoise                                                NOTIFY telemetryRNoiseChanged)
+    Q_PROPERTY(int                  latency                     READ latency                                                        NOTIFY latencyChanged)
     Q_PROPERTY(QVariantList         toolIndicators              READ toolIndicators                                                 NOTIFY toolIndicatorsChanged)
     Q_PROPERTY(bool              initialPlanRequestComplete     READ initialPlanRequestComplete                                     NOTIFY initialPlanRequestCompleteChanged)
     Q_PROPERTY(QString              hobbsMeter                  READ hobbsMeter                                                     NOTIFY hobbsMeterChanged)
@@ -550,6 +551,7 @@ public:
     unsigned int    telemetryTXBuffer           () const{ return _telemetryTXBuffer; }
     int             telemetryLNoise             () const{ return _telemetryLNoise; }
     int             telemetryRNoise             () const{ return _telemetryRNoise; }
+    int             latency                     () const{ return _latency; }
     bool            autoDisarm                  ();
     bool            orbitActive                 () const { return _orbitActive; }
     QGCMapCircle*   orbitMapCircle              () { return &_orbitMapCircle; }
@@ -833,6 +835,7 @@ signals:
     void telemetryTXBufferChanged       (unsigned int value);
     void telemetryLNoiseChanged         (int value);
     void telemetryRNoiseChanged         (int value);
+    void latencyChanged                 (int latency);
     void autoDisarmChanged              ();
     void flightModesChanged             ();
     void sensorsPresentBitsChanged      (int sensorsPresentBits);
@@ -917,6 +920,7 @@ private slots:
     void _doSetHomeTerrainReceived          (bool success, QList<double> heights);
     void _updateAltAboveTerrain             ();
     void _altitudeAboveTerrainReceived      (bool sucess, QList<double> heights);
+    void _sendPing                          ();
 
 private:
 
@@ -1017,6 +1021,10 @@ void _activeVehicleChanged          (Vehicle* newActiveVehicle);
     uint32_t        _telemetryTXBuffer = 0;
     int             _telemetryLNoise = 0;
     int             _telemetryRNoise = 0;
+    int             _latency = 0;
+    QTimer          _pingTimer;
+    uint32_t        _pingSeq = 0;
+    uint64_t        _pingTime = 0;
     bool            _capabilityBitsKnown                    = false;
     uint64_t        _capabilityBits                         = 0;
     CheckList       _checkListState                         = CheckListNotSetup;

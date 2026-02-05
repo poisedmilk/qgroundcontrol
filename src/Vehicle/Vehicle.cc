@@ -175,6 +175,9 @@ Vehicle::Vehicle(LinkInterface*             link,
 
     // Start timer to limit altitude above terrain queries
     _altitudeAboveTerrQueryTimer.restart();
+
+    connect(&_pingTimer, &QTimer::timeout, this, &Vehicle::_sendPing);
+    _pingTimer.start(2000);
 }
 
 // Disconnected Vehicle for offline editing
@@ -1081,6 +1084,28 @@ void Vehicle::_updateArmed(bool armed)
     }
 }
 
+void Vehicle::_sendPing()
+{
+    SharedLinkInterfacePtr sharedLink = vehicleLinkManager()->primaryLink().lock();
+    if (!sharedLink) {
+        return;
+    }
+
+    mavlink_message_t msg;
+    _pingSeq++;
+    _pingTime = qgcApp()->msecsSinceBoot() * 1000;
+
+    mavlink_msg_ping_pack_chan(static_cast<uint8_t>(MAVLinkProtocol::instance()->getSystemId()),
+                               static_cast<uint8_t>(MAVLinkProtocol::getComponentId()),
+                               sharedLink->mavlinkChannel(),
+                               &msg,
+                               _pingTime,
+                               _pingSeq,
+                               static_cast<uint8_t>(id()),
+                               0);
+    sendMessageOnLinkThreadSafe(sharedLink.get(), msg);
+}
+
 void Vehicle::_handlePing(LinkInterface* link, mavlink_message_t& message)
 {
     SharedLinkInterfacePtr sharedLink = vehicleLinkManager()->primaryLink().lock();
@@ -1093,6 +1118,14 @@ void Vehicle::_handlePing(LinkInterface* link, mavlink_message_t& message)
     mavlink_message_t   msg;
 
     mavlink_msg_ping_decode(&message, &ping);
+
+    if (ping.seq == _pingSeq && ping.time_usec == _pingTime) {
+        int latency = (qgcApp()->msecsSinceBoot() * 1000 - ping.time_usec) / 1000;
+        if (latency != _latency) {
+            _latency = latency;
+            emit latencyChanged(_latency);
+        }
+    }
 
     if ((ping.target_system == 0) && (ping.target_component == 0)) {
         // Mavlink defines a ping request as a MSG_ID_PING which contains target_system = 0 and target_component = 0
