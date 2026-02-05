@@ -12,6 +12,7 @@ qt_add_qml_module(ToolbarModule
         GimbalIndicator.qml
         GPSResilienceIndicator.qml
         JoystickIndicator.qml
+        LinkIndicator.qml
         ModeIndicator.qml
         MultiVehicleSelector.qml
         RCRSSIIndicator.qml
